@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Utazástervező</title>
-<meta name="claude:search" content="Magyar nyelvű utazástervező: válassz országot, repülőteret, várost és dátumokat (mind opcionális), és Claude összeállítja a járatokat, éttermeket, látnivalókat, programokat, tudnivalókat és a napi útitervet. Skyscanner-keresés kitöltött adatokkal, útvonaltérkép napokra bontva, naptáras dátumválasztó, Google My Maps-be importálható CSV. Minden részhez szöveges kérés adható Claude-nak (pl. allergiák, kihagyandó programok). Beszállókártya és útikönyv stílusban, meleg barack, napsárga és korall színekkel.">
+<meta name="claude:search" content="Magyar nyelvű utazástervező: válassz országot, repülőteret, várost és dátumokat (mind opcionális), és Claude összeállítja a járatokat, éttermeket, látnivalókat, programokat, tudnivalókat és a napi útitervet. Skyscanner-keresés kitöltött adatokkal, napi útvonalak egy gombnyomással a Google Térképen, naptáras dátumválasztó, Google My Maps-be importálható CSV. Minden részhez szöveges kérés adható Claude-nak (pl. allergiák, kihagyandó programok). Beszállókártya és útikönyv stílusban, meleg barack, napsárga és korall színekkel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -114,7 +114,11 @@ nav.scroll a:hover{background:var(--soft)}
 .gframe{width:100%;height:260px;border:0;border-radius:10px;margin-top:10px;display:block}
 .leaflet-container{font:14px Nunito,sans-serif}
 @media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
-.gsave{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;display:grid;gap:8px}
+.gsave{background:var(--blue2);border-radius:22px;padding:18px 20px;font-size:15px;display:grid;gap:10px;margin-top:22px;max-width:900px}
+.gsave p{margin:0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:8px 32px;align-items:start}
+.btn.gbtn{background:#1a73e8;margin-top:8px}
+.gbtn svg{margin-right:8px;flex:none}
 .gsave ol{margin:0;padding-left:1.3em;color:var(--mut);font-size:14px}
 .day{border-top:3px solid var(--dc);padding:14px 0 6px;margin-bottom:10px}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -197,7 +201,7 @@ footer{font-size:14px;color:var(--mut)}
         <label>Járatok<select id="direct"><option value="">Mindegy</option><option value="1">Csak közvetlen</option></select></label>
       </div>
       <div><div class="msg" style="margin-bottom:6px">Érdeklődés (ha egyik sincs kijelölve: minden)</div><div class="chips" id="ints"></div></div>
-      <p class="msg" id="hostnote" hidden style="margin:0">Ezen az oldalon a tervezéshez nincs Claude. Tervezz a <a href="https://claude.ai/artifact/M83RCXt2PnGRCZBGMw45AE">claude.ai-os változatban</a>, és ott a „Megnyitás utcatérképpel” gomb áthozza ide a tervet. A mintaterv és a szerkesztés itt is működik.</p>
+      <p class="msg" id="hostnote" hidden style="margin:0">Ezen az oldalon a tervezéshez nincs Claude. Tervezz a <a href="https://claude.ai/artifact/M83RCXt2PnGRCZBGMw45AE">claude.ai-os változatban</a>. A mintaterv és a szerkesztés itt is működik.</p>
       <div class="acts"><button class="go" id="go" type="submit">Utazás megtervezése</button><button class="ghost" id="clr" type="button">Mezők törlése</button><span class="msg" id="fmsg"></span></div>
     </div>
     <div class="stub" aria-live="polite">
@@ -214,29 +218,20 @@ footer{font-size:14px;color:var(--mut)}
   <div class="wx" id="t-wx"></div>
 </div></section>
 
-<nav class="scroll" aria-label="Szakaszok"><a href="#days">Útiterv és térkép</a><a href="#flights">Járatok</a><a href="#sights">Látnivalók</a><a href="#todo">Programok</a><a href="#food">Éttermek</a><a href="#know">Tudnivalók</a></nav>
+<nav class="scroll" aria-label="Szakaszok"><a href="#days">Útiterv</a><a href="#flights">Járatok</a><a href="#sights">Látnivalók</a><a href="#todo">Programok</a><a href="#food">Éttermek</a><a href="#know">Tudnivalók</a></nav>
 
 <section class="band sec" id="days"><div class="wrap">
   <h2>Napról napra</h2>
-  <p class="lead">Minden nap egy szín a térképen. Törölj programot, adj hozzá a lenti listákból, vagy írd meg Claude-nak, mit változtasson. Minden résznél ugyanígy kérhetsz módosítást.</p>
-  <div class="plan">
-    <div><div id="daylist"></div>
-      <form class="ask" data-sec="days"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. lassabb reggelek, a 3. nap legyen strandos" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div>
-      <div class="acts" style="margin-top:10px"><button class="ghost" id="undo" type="button">Utolsó módosítás visszavonása</button><span class="msg" id="pmsg"></span></div>
-    </div>
-    <div class="mapbox">
-      <div class="daybar" id="daybar"></div>
-      <div class="fig" id="fig"><svg id="map" role="img" aria-label="A tervezett helyek térképe"></svg><div id="lmap"></div><div id="gmap" hidden></div></div>
-      <div class="pick" id="pick">Koppints egy jelölőre a részletekért. A számok az adott nap sorrendjét mutatják.</div>
-      <div class="gsave">
-        <b>Mentés a Google-fiókodba</b>
-        <div class="acts"><button class="btn" id="kml" type="button">Térkép letöltése (CSV)</button><button class="btn sec2" id="kmlc" type="button">CSV másolása</button><a class="btn sec2" href="https://www.google.com/maps/d/">Google My Maps megnyitása</a></div>
-        <ol><li>Töltsd le a teljes tervet, vagy a napok alatt egy-egy napot.</li><li>A Google My Maps oldalon: Új térkép létrehozása → Importálás → válaszd ki a fájlt. Helynek a Latitude/Longitude oszlopot, címnek a Név oszlopot add meg.</li><li>Napok szerinti színezéshez: a réteg stílusánál válaszd a „Nap” oszlopot.</li><li>A térkép a fiókodba kerül, és a Google Térkép appban is megjelenik (Mentett → Térképek).</li></ol>
-        <div class="acts"><a class="btn sky" id="osite" href="https://ppatrik25.github.io/utazastervezo/">Megnyitás utcatérképpel</a><button class="btn sec2" id="share" type="button" hidden>Terv linkjének másolása</button></div>
-        <span class="msg" id="kmsg"></span>
-        <details class="gk" id="gkbox" hidden><summary>Google Térkép bekapcsolása</summary><p>Ehhez saját, ingyenes Google Maps-kulcs kell. A Google kéri, hogy add meg a bankkártyádat, de a havi 10 000 térképbetöltés ingyenes, és ezt személyes használattal nem lehet elérni. A kulcs csak ebben a böngészőben tárolódik.</p><ol><li>Nyisd meg a <a href="https://console.cloud.google.com/google/maps-apis/start">Google Maps Platform</a> oldalt, és hozz létre egy projektet.</li><li>Engedélyezd a „Maps JavaScript API”-t, és másold ki a kulcsot.</li><li>A kulcs beállításainál korlátozd erre a címre: <code>ppatrik25.github.io/*</code></li></ol><div class="arow"><input id="gkin" placeholder="AIza…" autocomplete="off"><button class="go" id="gsave2" type="button">Mentés</button></div><span class="msg" id="gstat"></span></details>
-      </div>
-    </div>
+  <p class="lead">Minden napnál a „Megnyitás a Google Térképen” gomb kijelöli az aznapi helyeket, útvonalként, a terv sorrendjében. Programot törölhetsz, a lenti listákból hozzáadhatsz, vagy megírhatod Claude-nak, mit változtasson.</p>
+  <form class="ask" data-sec="days"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. lassabb reggelek, a 3. nap legyen strandos" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div>
+  <div class="acts" style="margin:-6px 0 18px"><button class="ghost" id="undo" type="button">Utolsó módosítás visszavonása</button><span class="msg" id="pmsg"></span></div>
+  <div class="dgrid" id="daylist"></div>
+  <div class="gsave">
+    <b>Mentés a Google-fiókodba</b>
+    <p>A Google Térképen koppints egy helyre, majd a <b>Mentés</b> gombbal tedd egy listába (például „Lisszabon 2027”). A lista a fiókodban marad, és minden eszközödön látszik.</p>
+    <p>Ha a teljes utat egyben, napokra színezve szeretnéd saját térképként: töltsd le a CSV-t, majd a Google My Maps oldalon válaszd az Új térkép → Importálás lehetőséget. Helynek a Latitude/Longitude, címnek a Név oszlopot add meg, színezéshez a „Nap” oszlopot.</p>
+    <div class="acts"><button class="btn" id="kml" type="button">Teljes út letöltése (CSV)</button><button class="btn sec2" id="kmlc" type="button">CSV másolása</button><a class="btn sec2" href="https://www.google.com/maps/d/">Google My Maps</a></div>
+    <span class="msg" id="kmsg"></span>
   </div>
 </div></section>
 
@@ -264,7 +259,6 @@ const CC="AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AZ,BA,BB,BD,BE,BF,BG,BH,BI,B
 const DAYC=["#e8603f","#1f8f83","#d99a0b","#8e6bd8","#d9487f","#3d8bd9","#5f9a32","#b0703c","#c25bb0","#4f6fd1"];
 const KIND={sight:"Látnivaló",activity:"Program",food:"Étterem"};
 const $=id=>document.getElementById(id);
-let showPick=()=>{};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const xml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
 let DN=null;try{DN=new Intl.DisplayNames(["hu"],{type:"region"})}catch(e){}
@@ -273,7 +267,15 @@ const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmt=(s,o)=>s?pd(s).toLocaleDateString("hu-HU",o||{month:"short",day:"numeric",weekday:"short"}):"";
 const dates=(a,b)=>{const out=[];for(let d=pd(a);d<=pd(b);d.setDate(d.getDate()+1))out.push(iso(d));return out};
-const gm=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+", "+(S.plan.city||""));
+const gq=p=>p.gq||(isFinite(p.lat)?(+p.lat)+","+(+p.lon):p.name+", "+(S.plan.city||""));
+const gm=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.gq||p.name+", "+(S.plan.city||""));
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((+a.lat+ +b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*6371};
+function gdirs(d){const r=d.items.map(it=>byId(it.id)).filter(Boolean),out=[];if(!r.length)return out;
+  if(r.length===1)return[gm(r[0])];
+  for(let i=0;i<r.length-1;i+=9){const c=r.slice(i,i+10),walk=c.every((p,j)=>!j||!(isFinite(p.lat)&&isFinite(c[j-1].lat))||km(c[j-1],p)<2.5);
+    const q=new URLSearchParams({api:"1",origin:gq(c[0]),destination:gq(c[c.length-1]),travelmode:walk?"walking":"driving"});if(c.length>2)q.set("waypoints",c.slice(1,-1).map(gq).join("|"));out.push("https://www.google.com/maps/dir/?"+q)}
+  return out}
+const GICON='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 const dayLabel=(d,i)=>(i+1)+". nap"+(d.date?" · "+fmt(d.date):"");
 
 const SAMPLE={city:"Lisszabon",country:"Portugália",iata:"LIS",originIata:"BUD",
@@ -284,27 +286,27 @@ flights:[{airline:"TAP Air Portugal",route:"BUD → LIS közvetlen",stops:"Közv
 {airline:"Lufthansa",route:"BUD → FRA/MUC → LIS",stops:"1 átszállás",duration:"6–8 óra",price:"kb. 90–160 ezer Ft",note:"Több napi időpont, ha a közvetlenek teltek"},
 {airline:"Ryanair / easyJet",route:"Bécsen, Milánón vagy Barcelonán át",stops:"Önálló átszállás",duration:"7–10 óra",price:"kb. 45–100 ezer Ft",note:"Külön jegyek: a lekésett csatlakozás a te kockázatod"}],
 places:[
-{id:"jer",kind:"sight",name:"Jerónimos-kolostor",area:"Belém",lat:38.6979,lon:-9.2068,desc:"Manuelin stílusú remekmű csipkeszerű kerengővel; a templomban nyugszik Vasco da Gama.",cost:"€18",hours:"K–V 9:30–17:30, hétfőn zárva",dur:"1,5 óra"},
-{id:"tor",kind:"sight",name:"Belémi torony",area:"Belém",lat:38.6916,lon:-9.2160,desc:"1519-es folyóparti erőd, a felfedezések korának jelképe. Az első órában rövid a sor.",cost:"€10",hours:"K–V 9:30–17:30, hétfőn zárva",dur:"45 perc"},
-{id:"cas",kind:"sight",name:"Szent György-vár",area:"Castelo",lat:38.7139,lon:-9.1335,desc:"Mór várfalak a legszebb panorámával a Baixára és a folyóra.",cost:"€15",hours:"Naponta 9:00–18:00",dur:"1,5 óra"},
-{id:"com",kind:"sight",name:"Praça do Comércio",area:"Baixa",lat:38.7075,lon:-9.1364,desc:"Hatalmas folyóparti tér, az 1755-ös földrengés után épült újjá; sétálj át a Rua Augusta-diadalíven.",cost:"Ingyenes (ív teteje €5)",hours:"Egész nap nyitva",dur:"30 perc"},
-{id:"spa",kind:"sight",name:"São Pedro de Alcântara kilátó",area:"Bairro Alto",lat:38.7155,lon:-9.1440,desc:"Kertes terasz a várral szemben; a Glória siklóval érhető el.",cost:"Ingyenes",hours:"Egész nap nyitva",dur:"20 perc"},
-{id:"maat",kind:"sight",name:"MAAT",area:"Belém",lat:38.6957,lon:-9.1934,desc:"Hullám formájú művészeti és technológiai múzeum; a tetején sétálva szép a kilátás a folyóra.",cost:"€11, a tető ingyenes",hours:"Sze–H 10:00–19:00, kedden zárva",dur:"1 óra"},
-{id:"oce",kind:"sight",name:"Lisszaboni Óceanárium",area:"Parque das Nações",lat:38.7636,lon:-9.0937,desc:"Európa egyik legnagyobb akváriuma egyetlen óriási központi medence körül.",cost:"€25",hours:"Naponta 10:00–19:00",dur:"2 óra"},
-{id:"tile",kind:"sight",name:"Nemzeti Csempemúzeum",area:"Xabregas",lat:38.7247,lon:-9.1137,desc:"Öt évszázad azulejo egy egykori kolostorban, aranyozott kápolnával.",cost:"€8",hours:"K–V 10:00–18:00, hétfőn zárva",dur:"1,5 óra"},
-{id:"t28",kind:"activity",name:"Utazás a 28-as villamossal",area:"Martim Moniz",lat:38.7163,lon:-9.1360,desc:"1930-as évekbeli villamos zötyög fel Graçán és Alfamán át. Szállj fel korán a Martim Monizon, hogy legyen ülőhely.",cost:"€3,20 a járművön",hours:"7:00-tól",dur:"40 perc"},
-{id:"sin",kind:"activity",name:"Egynapos kirándulás Sintrába",area:"Sintra",lat:38.7876,lon:-9.3906,desc:"Mesebeli Pena-palota és mór vár ködös dombok között. Vonattal a Rossióról 40 perc.",cost:"Pena €20, vonat €2,40",hours:"Pena 9:30–18:30",dur:"Egész nap"},
-{id:"fad",kind:"activity",name:"Fado-est Alfamában",area:"Alfama",lat:38.7105,lon:-9.1305,desc:"Élő fado vacsora mellett egy kis tascában; a dalok alatt csend van, ez a szokás.",cost:"€40–70 vacsorával",hours:"20:00-tól",dur:"3 óra"},
-{id:"smo",kind:"activity",name:"Naplemente a Senhora do Monte kilátóból",area:"Graça",lat:38.7193,lon:-9.1327,desc:"A belváros legmagasabb kilátópontja, nyugat felé néz a várra.",cost:"Ingyenes",hours:"Egész nap nyitva",dur:"45 perc"},
-{id:"lxf",kind:"activity",name:"LX Factory",area:"Alcântara",lat:38.7034,lon:-9.1784,desc:"Egykori textilgyár boltokkal, kávézókkal és a többszintes Ler Devagar könyvesbolttal.",cost:"Ingyenes belépés",hours:"Boltok kb. 10:00–20:00",dur:"1,5 óra"},
-{id:"bal",kind:"activity",name:"Este a Bairro Altóban",area:"Bairro Alto",lat:38.7130,lon:-9.1450,desc:"22 óra után a parányi bárok kiömlenek a sikátorokba, az egész utca egy buli.",cost:"€3–6 egy ital",hours:"22:00-tól",dur:"Este"},
-{id:"pas",kind:"food",name:"Pastéis de Belém",area:"Belém",lat:38.6975,lon:-9.2032,desc:"Az eredeti pastel de nata 1837 óta. Az elviteles sor gyorsan halad; bent csempés termekben ülhetsz.",cost:"€",hours:"Naponta 8:00–20:00",dur:"30 perc",cuisine:"Cukrászda"},
-{id:"tom",kind:"food",name:"Time Out Market",area:"Cais do Sodré",lat:38.7069,lon:-9.1459,desc:"Vásárcsarnok ismert lisszaboni séfek standjaival; gyors, változatos ebédhez jó.",cost:"€€",hours:"Naponta 10:00–24:00",dur:"1 óra",cuisine:"Vásárcsarnok"},
-{id:"ram",kind:"food",name:"Cervejaria Ramiro",area:"Intendente",lat:38.7206,lon:-9.1357,desc:"Hangos, híres tenger gyümölcsei étterem: fokhagymás garnéla, kagyló, a végén steakes szendvics.",cost:"€€€",hours:"K–V 12:00–24:00",dur:"1,5 óra",cuisine:"Tenger gyümölcsei"},
-{id:"flo",kind:"food",name:"Taberna da Rua das Flores",area:"Chiado",lat:38.7105,lon:-9.1430,desc:"Kis taverna krétatáblás, modern portugál petiscókkal. Vacsorára nem foglalnak, érkezz korán.",cost:"€€",hours:"H–Szo",dur:"1,5 óra",cuisine:"Portugál"},
-{id:"man",kind:"food",name:"Manteigaria",area:"Chiado",lat:38.7108,lon:-9.1431,desc:"Sok helyi kedvenc pastel de natája, pár percenként frissen a sütőből.",cost:"€",hours:"Naponta 8:00–24:00",dur:"15 perc",cuisine:"Cukrászda"},
-{id:"zem",kind:"food",name:"Zé da Mouraria",area:"Mouraria",lat:38.7160,lon:-9.1355,desc:"Csak ebédet adó tasca hatalmas, megosztható tál tőkehallal és grillezett húsokkal.",cost:"€€",hours:"H–Szo ebéd",dur:"1 óra",cuisine:"Portugál"},
-{id:"cev",kind:"food",name:"A Cevicheria",area:"Príncipe Real",lat:38.7155,lon:-9.1500,desc:"Perui–portugál ceviche bár egy óriási lógó polip alatt; rövid sorra számíts.",cost:"€€€",hours:"Naponta 12:00–23:00",dur:"1,5 óra",cuisine:"Tenger gyümölcsei"}],
+{id:"jer",gq:"Mosteiro dos Jerónimos, Lisboa",kind:"sight",name:"Jerónimos-kolostor",area:"Belém",lat:38.6979,lon:-9.2068,desc:"Manuelin stílusú remekmű csipkeszerű kerengővel; a templomban nyugszik Vasco da Gama.",cost:"€18",hours:"K–V 9:30–17:30, hétfőn zárva",dur:"1,5 óra"},
+{id:"tor",gq:"Torre de Belém, Lisboa",kind:"sight",name:"Belémi torony",area:"Belém",lat:38.6916,lon:-9.2160,desc:"1519-es folyóparti erőd, a felfedezések korának jelképe. Az első órában rövid a sor.",cost:"€10",hours:"K–V 9:30–17:30, hétfőn zárva",dur:"45 perc"},
+{id:"cas",gq:"Castelo de São Jorge, Lisboa",kind:"sight",name:"Szent György-vár",area:"Castelo",lat:38.7139,lon:-9.1335,desc:"Mór várfalak a legszebb panorámával a Baixára és a folyóra.",cost:"€15",hours:"Naponta 9:00–18:00",dur:"1,5 óra"},
+{id:"com",gq:"Praça do Comércio, Lisboa",kind:"sight",name:"Praça do Comércio",area:"Baixa",lat:38.7075,lon:-9.1364,desc:"Hatalmas folyóparti tér, az 1755-ös földrengés után épült újjá; sétálj át a Rua Augusta-diadalíven.",cost:"Ingyenes (ív teteje €5)",hours:"Egész nap nyitva",dur:"30 perc"},
+{id:"spa",gq:"Miradouro de São Pedro de Alcântara, Lisboa",kind:"sight",name:"São Pedro de Alcântara kilátó",area:"Bairro Alto",lat:38.7155,lon:-9.1440,desc:"Kertes terasz a várral szemben; a Glória siklóval érhető el.",cost:"Ingyenes",hours:"Egész nap nyitva",dur:"20 perc"},
+{id:"maat",gq:"MAAT Museu de Arte, Arquitetura e Tecnologia, Lisboa",kind:"sight",name:"MAAT",area:"Belém",lat:38.6957,lon:-9.1934,desc:"Hullám formájú művészeti és technológiai múzeum; a tetején sétálva szép a kilátás a folyóra.",cost:"€11, a tető ingyenes",hours:"Sze–H 10:00–19:00, kedden zárva",dur:"1 óra"},
+{id:"oce",gq:"Oceanário de Lisboa",kind:"sight",name:"Lisszaboni Óceanárium",area:"Parque das Nações",lat:38.7636,lon:-9.0937,desc:"Európa egyik legnagyobb akváriuma egyetlen óriási központi medence körül.",cost:"€25",hours:"Naponta 10:00–19:00",dur:"2 óra"},
+{id:"tile",gq:"Museu Nacional do Azulejo, Lisboa",kind:"sight",name:"Nemzeti Csempemúzeum",area:"Xabregas",lat:38.7247,lon:-9.1137,desc:"Öt évszázad azulejo egy egykori kolostorban, aranyozott kápolnával.",cost:"€8",hours:"K–V 10:00–18:00, hétfőn zárva",dur:"1,5 óra"},
+{id:"t28",gq:"Largo Martim Moniz, Lisboa",kind:"activity",name:"Utazás a 28-as villamossal",area:"Martim Moniz",lat:38.7163,lon:-9.1360,desc:"1930-as évekbeli villamos zötyög fel Graçán és Alfamán át. Szállj fel korán a Martim Monizon, hogy legyen ülőhely.",cost:"€3,20 a járművön",hours:"7:00-tól",dur:"40 perc"},
+{id:"sin",gq:"Palácio Nacional da Pena, Sintra",kind:"activity",name:"Egynapos kirándulás Sintrába",area:"Sintra",lat:38.7876,lon:-9.3906,desc:"Mesebeli Pena-palota és mór vár ködös dombok között. Vonattal a Rossióról 40 perc.",cost:"Pena €20, vonat €2,40",hours:"Pena 9:30–18:30",dur:"Egész nap"},
+{id:"fad",gq:"Clube de Fado, Lisboa",kind:"activity",name:"Fado-est Alfamában",area:"Alfama",lat:38.7105,lon:-9.1305,desc:"Élő fado vacsora mellett egy kis tascában; a dalok alatt csend van, ez a szokás.",cost:"€40–70 vacsorával",hours:"20:00-tól",dur:"3 óra"},
+{id:"smo",gq:"Miradouro da Senhora do Monte, Lisboa",kind:"activity",name:"Naplemente a Senhora do Monte kilátóból",area:"Graça",lat:38.7193,lon:-9.1327,desc:"A belváros legmagasabb kilátópontja, nyugat felé néz a várra.",cost:"Ingyenes",hours:"Egész nap nyitva",dur:"45 perc"},
+{id:"lxf",gq:"LX Factory, Lisboa",kind:"activity",name:"LX Factory",area:"Alcântara",lat:38.7034,lon:-9.1784,desc:"Egykori textilgyár boltokkal, kávézókkal és a többszintes Ler Devagar könyvesbolttal.",cost:"Ingyenes belépés",hours:"Boltok kb. 10:00–20:00",dur:"1,5 óra"},
+{id:"bal",gq:"Bairro Alto, Lisboa",kind:"activity",name:"Este a Bairro Altóban",area:"Bairro Alto",lat:38.7130,lon:-9.1450,desc:"22 óra után a parányi bárok kiömlenek a sikátorokba, az egész utca egy buli.",cost:"€3–6 egy ital",hours:"22:00-tól",dur:"Este"},
+{id:"pas",gq:"Pastéis de Belém, Lisboa",kind:"food",name:"Pastéis de Belém",area:"Belém",lat:38.6975,lon:-9.2032,desc:"Az eredeti pastel de nata 1837 óta. Az elviteles sor gyorsan halad; bent csempés termekben ülhetsz.",cost:"€",hours:"Naponta 8:00–20:00",dur:"30 perc",cuisine:"Cukrászda"},
+{id:"tom",gq:"Time Out Market Lisboa",kind:"food",name:"Time Out Market",area:"Cais do Sodré",lat:38.7069,lon:-9.1459,desc:"Vásárcsarnok ismert lisszaboni séfek standjaival; gyors, változatos ebédhez jó.",cost:"€€",hours:"Naponta 10:00–24:00",dur:"1 óra",cuisine:"Vásárcsarnok"},
+{id:"ram",gq:"Cervejaria Ramiro, Lisboa",kind:"food",name:"Cervejaria Ramiro",area:"Intendente",lat:38.7206,lon:-9.1357,desc:"Hangos, híres tenger gyümölcsei étterem: fokhagymás garnéla, kagyló, a végén steakes szendvics.",cost:"€€€",hours:"K–V 12:00–24:00",dur:"1,5 óra",cuisine:"Tenger gyümölcsei"},
+{id:"flo",gq:"Taberna da Rua das Flores, Lisboa",kind:"food",name:"Taberna da Rua das Flores",area:"Chiado",lat:38.7105,lon:-9.1430,desc:"Kis taverna krétatáblás, modern portugál petiscókkal. Vacsorára nem foglalnak, érkezz korán.",cost:"€€",hours:"H–Szo",dur:"1,5 óra",cuisine:"Portugál"},
+{id:"man",gq:"Manteigaria, Rua do Loreto, Lisboa",kind:"food",name:"Manteigaria",area:"Chiado",lat:38.7108,lon:-9.1431,desc:"Sok helyi kedvenc pastel de natája, pár percenként frissen a sütőből.",cost:"€",hours:"Naponta 8:00–24:00",dur:"15 perc",cuisine:"Cukrászda"},
+{id:"zem",gq:"Zé da Mouraria, Lisboa",kind:"food",name:"Zé da Mouraria",area:"Mouraria",lat:38.7160,lon:-9.1355,desc:"Csak ebédet adó tasca hatalmas, megosztható tál tőkehallal és grillezett húsokkal.",cost:"€€",hours:"H–Szo ebéd",dur:"1 óra",cuisine:"Portugál"},
+{id:"cev",gq:"A Cevicheria, Lisboa",kind:"food",name:"A Cevicheria",area:"Príncipe Real",lat:38.7155,lon:-9.1500,desc:"Perui–portugál ceviche bár egy óriási lógó polip alatt; rövid sorra számíts.",cost:"€€€",hours:"Naponta 12:00–23:00",dur:"1,5 óra",cuisine:"Tenger gyümölcsei"}],
 days:[
 {date:"2027-03-12",title:"Érkezés és ismerkedés",items:[{time:"14:30",id:null,text:"Landolás (LIS), piros, majd zöld metróval a Baixába (kb. 30 perc)"},{time:"16:30",id:"com",text:"Séta a folyóparti téren, át a diadalíven"},{time:"17:30",id:"man",text:"Az első meleg pastel de nata"},{time:"18:30",id:"spa",text:"Fel a Glória siklóval az esti kilátásért"},{time:"20:00",id:"flo",text:"Vacsora; 19:45-re érj oda, hogy legyen asztal"}]},
 {date:"2027-03-13",title:"Belém és a folyópart",items:[{time:"09:30",id:"jer",text:"Nyitásra érj oda, a kerengővel kezdj"},{time:"11:15",id:"pas",text:"Pastel de nata a sarkon túl"},{time:"12:00",id:"tor",text:"Folyóparti séta a toronyig"},{time:"14:00",id:"maat",text:"Séta a tetőn, aztán a kiállítások"},{time:"16:00",id:"lxf",text:"Kávé és a könyvesbolt az LX Factoryban"},{time:"20:00",id:"ram",text:"Tengeri vacsora (hétvégén várni kell)"}]},
@@ -383,8 +385,8 @@ function days(){const ds=S.plan.days||[];
   $("daylist").innerHTML=ds.map((d,i)=>{const c=DAYC[i%DAYC.length];let k=0;const route=d.items.map(it=>byId(it.id)).filter(Boolean);
     return `<div class="day" style="--dc:${c}"><div class="dh"><h3>${esc(d.title||(i+1)+". nap")}</h3><span><span class="tag">${i+1}. nap</span>${d.date?" · "+esc(fmt(d.date)):""}</span></div><ol class="items">${d.items.map((it,j)=>{const p=byId(it.id);if(p)k++;
       return `<li><span class="t">${esc(it.time||"Bármikor")}</span><div>${p?`<div class="nm">${k}. ${esc(p.name)} <span class="kind">${esc(KIND[p.kind]||"")}</span></div>`:""}<div class="ds">${esc(it.text)}</div></div><button class="x" type="button" data-d="${i}" data-j="${j}" aria-label="Törlés">×</button></li>`}).join("")||`<li><span class="t">—</span><div class="ds">Szabad nap. Adj hozzá helyeket a lenti listákból.</div><span></span></li>`}</ol>
-      <div class="dl">${route.length>1?`<a href="${esc("https://www.google.com/maps/dir/"+route.map(p=>p.lat+","+p.lon).join("/"))}">Útvonal a Google Térképen</a>`:""}${route.length?`<button type="button" data-kml="${i}">Nap mentése (CSV)</button>`:""}</div></div>`}).join("");
-  $("daybar").innerHTML=`<button type="button" class="chip" data-f="all" aria-pressed="${S.filter==="all"}">Minden nap</button>`+ds.map((d,i)=>`<button type="button" class="chip" data-f="${i}" aria-pressed="${S.filter===String(i)}"><i style="background:${DAYC[i%DAYC.length]}"></i>${i+1}. nap</button>`).join("")}
+      <div class="dl" style="align-items:center">${gdirs(d).map((u,j,arr)=>`<a class="btn gbtn" href="${esc(u)}">${GICON}Megnyitás a Google Térképen${arr.length>1?" ("+(j+1)+"/"+arr.length+")":""}</a>`).join("")}${route.length?`<button type="button" data-kml="${i}">Nap mentése (CSV)</button>`:""}</div></div>`}).join("")}
+
 function cards(){const ds=S.plan.days||[];
   for(const kind of ["sight","activity","food"]){$("g-"+kind).innerHTML=(S.plan.places||[]).filter(p=>p.kind===kind).map(p=>{const inD=ds.map((d,i)=>d.items.some(it=>it.id===p.id)?i+1:0).filter(Boolean);
     return `<article class="card"><h3>${esc(p.name)}</h3><div class="meta"><span>${esc(p.area)}</span>${p.cuisine?`<span>${esc(p.cuisine)}</span>`:""}<span>${esc(p.cost)}</span><span>${esc(p.dur)}</span></div><p>${esc(p.desc)}</p><div class="meta"><span>${esc(p.hours)}</span></div>
@@ -403,76 +405,8 @@ function flights(){const p=S.plan,f=liveF(),dir=f.direct==="1",u=sky(dir),from=f
   $("fl-links").innerHTML=(u?`<a class="btn sky" href="${esc(u)}">Keresés a Skyscanneren</a>`:`<span class="msg">Add meg az indulási repteret (pl. „Budapest (BUD)”) a Skyscanner-kereséshez.</span>`)+`<a class="btn sec2" href="${esc(g)}">Google Flights</a>`}
 function info(){$("info").innerHTML=(S.plan.info||[]).map(x=>`<div><b>${esc(x.t)}</b><span>${esc(x.v)}</span></div>`).join("")}
 
-/* ---------- hosted version: real street map + plan transfer ---------- */
-const HOSTED=!window.claude,SITE="https://ppatrik25.github.io/utazastervezo/",ART="https://claude.ai/artifact/M83RCXt2PnGRCZBGMw45AE";
-async function pack(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate-raw"));const b=new Uint8Array(await new Response(s).arrayBuffer());let t="";for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-async function unpack(t){const bin=atob(t.replace(/-/g,"+").replace(/_/g,"/"));const s=new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return JSON.parse(await new Response(s).text())}
-async function updLinks(){try{const u=SITE+"#p="+await pack({form:S.form,plan:S.plan});$("osite").href=u;$("osite").dataset.u=u}catch(e){}}
-let LM=null,LG=null;
-function initL(){if(!window.L)return;LM=L.map("lmap",{scrollWheelZoom:false,zoomControl:true});
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
-  LG=L.layerGroup().addTo(LM);LM.setView([+S.plan.places?.[0]?.lat||47.5,+S.plan.places?.[0]?.lon||19],12);new ResizeObserver(()=>LM.invalidateSize()).observe($("fig"));drawL()}
-function drawL(){if(!LM)return;LG.clearLayers();const ds=S.plan.days||[],places=S.plan.places||[],all=S.filter==="all";
-  const dayOf={};ds.forEach((d,i)=>d.items.forEach(it=>{if(it.id&&dayOf[it.id]===undefined)dayOf[it.id]=i}));
-  let pts=(all?places:places.filter(p=>ds[+S.filter]?.items.some(it=>it.id===p.id))).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
-  for(const i of (all?ds.map((d,i)=>i):[+S.filter])){const r=ds[i].items.map(it=>byId(it.id)).filter(p=>p&&isFinite(p.lat));if(r.length>1)L.polyline(r.map(p=>[+p.lat,+p.lon]),{color:DAYC[i%DAYC.length],weight:4,dashArray:"8 8",opacity:.9}).addTo(LG)}
-  pts.forEach(p=>{const di=all?dayOf[p.id]:+S.filter;let n="";if(di!==undefined&&!all){let m=0;for(const it of ds[di].items){if(byId(it.id))m++;if(it.id===p.id){n=m;break}}}else if(di!==undefined)n=di+1;
-    const c=di===undefined?"#8a93a6":DAYC[di%DAYC.length],cls=p.kind==="food"?"mk sq":"mk";
-    L.marker([+p.lat,+p.lon],{title:p.name,icon:L.divIcon({className:"",html:`<span class="${cls}${di===undefined?" off":""}" style="background:${c}">${n}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).on("click",()=>showPick(p)).addTo(LG)});
-  if(pts.length)LM.fitBounds(pts.map(p=>[+p.lat,+p.lon]),{padding:[36,36],maxZoom:16})}
-if(HOSTED){$("map").style.display="none";$("gkbox").hidden=false;try{$("gkin").value=localStorage.getItem("utazastervezo-gkey")||""}catch(e){}for(const f of document.querySelectorAll("form.ask"))f.hidden=true;$("osite").hidden=true;$("share").hidden=false;$("hostnote").hidden=false;
-  const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
-  const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=initL;document.head.appendChild(s)}
-$("share").addEventListener("click",async()=>{try{const u=SITE+"#p="+await pack({form:S.form,plan:S.plan});await navigator.clipboard.writeText(u);$("kmsg").textContent="A terv linkje a vágólapon. Bárki megnyithatja, akinek elküldöd."}catch(e){$("kmsg").textContent="A másolás nem sikerült."}});
-/* ---------- Google Maps (hosted, with the owner's own key) ---------- */
-let GM=null,GL=[];const GK="utazastervezo-gkey";
-const gkey=()=>{try{return localStorage.getItem(GK)||""}catch(e){return""}};
-window.gm_authFailure=()=>{GM=null;$("gstat").textContent="A Google elutasította a kulcsot (rossz kulcs, nincs engedélyezve a Maps JavaScript API, vagy nem ehhez a címhez van korlátozva). Az utcatérképet mutatjuk.";$("lmap").hidden=false;$("gmap").hidden=true;drawL()};
-window.initG=()=>{GM=new google.maps.Map($("gmap"),{center:{lat:+S.plan.places?.[0]?.lat||47.5,lng:+S.plan.places?.[0]?.lon||19},zoom:12,gestureHandling:"greedy",mapTypeControl:false,streetViewControl:true,fullscreenControl:true,clickableIcons:true});
-  $("gmap").hidden=false;$("lmap").hidden=true;$("gstat").textContent="Google Térkép bekapcsolva ezen az eszközön.";drawG()};
-function loadG(){const k=gkey();if(!k||!HOSTED)return;const s=document.createElement("script");s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(k)+"&language=hu&region=HU&callback=initG&loading=async";s.async=true;s.onerror=()=>{$("gstat").textContent="A Google Térkép nem töltött be."};document.head.appendChild(s)}
-function drawG(){if(!GM)return;GL.forEach(o=>o.setMap(null));GL=[];const ds=S.plan.days||[],places=S.plan.places||[],all=S.filter==="all",g=google.maps;
-  const dayOf={};ds.forEach((d,i)=>d.items.forEach(it=>{if(it.id&&dayOf[it.id]===undefined)dayOf[it.id]=i}));
-  const pts=(all?places:places.filter(p=>ds[+S.filter]?.items.some(it=>it.id===p.id))).filter(p=>isFinite(p.lat)&&isFinite(p.lon)),bnd=new g.LatLngBounds();
-  for(const i of (all?ds.map((d,i)=>i):[+S.filter])){const r=ds[i].items.map(it=>byId(it.id)).filter(p=>p&&isFinite(p.lat));const c=DAYC[i%DAYC.length];
-    if(r.length>1)GL.push(new g.Polyline({map:GM,path:r.map(p=>({lat:+p.lat,lng:+p.lon})),strokeOpacity:0,icons:[{icon:{path:"M 0,-1 0,1",strokeOpacity:.95,strokeColor:c,scale:3.5},offset:"0",repeat:"14px"}]}))}
-  pts.forEach(p=>{const di=all?dayOf[p.id]:+S.filter;let n="";if(di!==undefined&&!all){let m=0;for(const it of ds[di].items){if(byId(it.id))m++;if(it.id===p.id){n=m;break}}}else if(di!==undefined)n=di+1;
-    const c=di===undefined?"#b9a89a":DAYC[di%DAYC.length],pos={lat:+p.lat,lng:+p.lon};bnd.extend(pos);
-    const m=new g.Marker({map:GM,position:pos,title:p.name,label:n===""?null:{text:String(n),color:"#fff",fontWeight:"800",fontSize:"12px"},icon:{path:p.kind==="food"?"M -9,-9 9,-9 9,9 -9,9 z":g.SymbolPath.CIRCLE,scale:p.kind==="food"?1:(di===undefined?7:13),fillColor:c,fillOpacity:1,strokeColor:"#fff",strokeWeight:2}});
-    m.addListener("click",()=>showPick(p));GL.push(m)});
-  if(pts.length===1){GM.setCenter(bnd.getCenter());GM.setZoom(16)}else if(pts.length)GM.fitBounds(bnd,48)}
-$("gsave2").addEventListener("click",()=>{const v=$("gkin").value.trim();try{v?localStorage.setItem(GK,v):localStorage.removeItem(GK)}catch(e){}location.reload()});
-/* ---------- map ---------- */
-const svg=$("map");
-function draw(){if(HOSTED){GM?drawG():drawL();return}const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ds=S.plan.days||[],places=S.plan.places||[];
-  const dayOf={};ds.forEach((d,i)=>d.items.forEach(it=>{if(it.id&&dayOf[it.id]===undefined)dayOf[it.id]=i}));
-  const all=S.filter==="all",show=all?ds.map((d,i)=>i):[+S.filter];
-  let pts=all?places:places.filter(p=>ds[+S.filter]?.items.some(it=>it.id===p.id));
-  pts=pts.filter(p=>isFinite(p.lat)&&isFinite(p.lon));
-  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Ezen a napon még nincs helyszín</text>`;return}
-  const la=pts.map(p=>+p.lat),lo=pts.map(p=>+p.lon),cs=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
-  let x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);const sp=.004;if(x1-x0<sp){x0-=sp;x1+=sp}if(y1-y0<sp){y0-=sp;y1+=sp}
-  const lab=!all&&W>=420,pr=lab?Math.min(170,W*.3):34,pad=34,k=Math.min((W-pad-pr)/((x1-x0)*cs),(H-2*pad-30)/(y1-y0)),ox=pad+((W-pad-pr)-(x1-x0)*cs*k)/2,oy=(H-30-(y1-y0)*k)/2;
-  const X=lon=>ox+(lon-x0)*cs*k,Y=lat=>oy+(y1-lat)*k;
-  const pxkm=k/111.32,nice=[.1,.2,.5,1,2,5,10,20,50,100,200,500].filter(v=>v*pxkm<=Math.min(140,W/3)).pop()||.1,bl=nice*pxkm;
-  let g="";for(let gx=40;gx<W;gx+=40)g+=`<line x1="${gx}" y1="0" x2="${gx}" y2="${H}"/>`;for(let gy=40;gy<H;gy+=40)g+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}"/>`;
-  let out=`<g stroke="currentColor" opacity=".07">${g}</g>`;
-  for(const i of show){const c=DAYC[i%DAYC.length],r=ds[i].items.map(it=>byId(it.id)).filter(p=>p&&isFinite(p.lat));if(r.length>1)out+=`<polyline points="${r.map(p=>X(p.lon).toFixed(1)+","+Y(p.lat).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".85"/>`}
-  pts.forEach(p=>{const di=all?dayOf[p.id]:+S.filter,x=X(p.lon),y=Y(p.lat);
-    if(di===undefined){out+=`<g class="pt" data-id="${esc(p.id)}"><circle cx="${x}" cy="${y}" r="6" fill="var(--card)" stroke="var(--mut)" stroke-width="2"/><title>${esc(p.name)} (nincs a tervben)</title></g>`;return}
-    const c=DAYC[di%DAYC.length];let n=0;if(!all){let m=0;for(const it of ds[di].items){if(byId(it.id))m++;if(it.id===p.id){n=m;break}}}
-    const shape=p.kind==="food"?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="6" fill="${c}" stroke="#fff" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="12" fill="${c}" stroke="#fff" stroke-width="2"/>`;
-    out+=`<g class="pt" data-id="${esc(p.id)}">${shape}<text class="num" x="${x}" y="${y+4}" text-anchor="middle">${all?di+1:n}</text>${lab?`<text x="${x+16}" y="${y+4}">${esc(p.name.length>24?p.name.slice(0,23)+"…":p.name)}</text>`:""}<title>${esc(p.name)}</title></g>`});
-  out+=`<g transform="translate(16,${H-22})"><line x1="0" y1="0" x2="${bl}" y2="0" stroke="var(--ink)" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--ink)" stroke-width="2"/><line x1="${bl}" y1="-5" x2="${bl}" y2="5" stroke="var(--ink)" stroke-width="2"/><text x="${bl+8}" y="5">${nice<1?nice*1000+" m":nice+" km"}</text></g>`;
-  out+=`<g transform="translate(${W-26},26)"><path d="M0 -12 L6 6 L0 2 L-6 6 Z" fill="var(--ink)"/><text x="0" y="22" text-anchor="middle">É</text></g>`;
-  svg.innerHTML=out}
-const mapRO=new ResizeObserver(draw);mapRO.observe($("fig"));
-showPick=p=>{
-  const inD=(S.plan.days||[]).map((d,i)=>d.items.some(it=>it.id===p.id)?i+1:0).filter(Boolean);
-  $("pick").innerHTML=`<b>${esc(p.name)}</b> · ${esc(KIND[p.kind]||"")} · ${esc(p.area)}<br>${esc(p.desc)}<br><span class="msg">${inD.length?inD.join(", ")+". nap":"Még nincs a tervben"} · ${esc(p.hours)} · </span><a href="${esc(gm(p))}">Megnyitás a Google Térképen</a>${HOSTED?`<iframe class="gframe" title="Google Térkép: ${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc("https://maps.google.com/maps?hl=hu&z=16&output=embed&q="+encodeURIComponent(p.name+", "+(p.area||"")+", "+(S.plan.city||"")))}"></iframe>`:""}`};
-svg.addEventListener("click",e=>{const g=e.target.closest(".pt");if(!g)return;const p=byId(g.dataset.id);if(p)showPick(p)});
-$("daybar").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;S.filter=b.dataset.f;days();draw()});
-
+const HOSTED=!window.claude;
+if(HOSTED){$("hostnote").hidden=false;for(const f of document.querySelectorAll("form.ask"))f.hidden=true}
 /* ---------- CSV for Google My Maps ---------- */
 const cq=v=>{const t=String(v??"");return /[",\n;]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
 function csv(only){const p=S.plan,ds=p.days||[],idx=only==null?ds.map((d,i)=>i):[only],rows=[["Név","Nap","Sorrend","Időpont","Típus","Leírás","Nyitvatartás","Ár","Latitude","Longitude"]];
@@ -490,7 +424,7 @@ $("kml").addEventListener("click",()=>saveMap(null));
 $("daylist").addEventListener("click",e=>{const b=e.target.closest("[data-kml]");if(b)saveMap(+b.dataset.kml)});
 $("kmlc").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(csv(null));$("kmsg").textContent="CSV a vágólapon. Mentsd el pl. terv.csv néven, majd importáld."}catch(e){$("kmsg").textContent="A másolás nem sikerült ebben a nézetben."}});
 
-function render(){stub();days();cards();flights();info();draw();notesHtml();save();if(!HOSTED)updLinks()}
+function render(){stub();days();cards();flights();info();notesHtml();save()}
 const snap=()=>{hist.push(JSON.stringify({days:S.plan.days}));if(hist.length>30)hist.shift()};
 const snapAll=()=>{hist.push(JSON.stringify({days:S.plan.days,places:S.plan.places,flights:S.plan.flights,info:S.plan.info}));if(hist.length>30)hist.shift()};
 $("daylist").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;snap();S.plan.days[+b.dataset.d].items.splice(+b.dataset.j,1);render()});
@@ -511,7 +445,7 @@ async function ask(prompt,label){
   finally{busy(false);ctl=null}}
 const SCHEMA=`{"city":"","country":"","iata":"destination airport IATA","originIata":"origin airport IATA or empty","originCity":"","summary":"2 sentences","weather":"weather for the dates (or by season if no dates) and what to pack",
 "flights":[{"airline":"","route":"pl. BUD → LIS közvetlen","stops":"Közvetlen|1 átszállás|Önálló átszállás","duration":"kb. 3 ó 50 p","price":"typical return fare per person, e.g. kb. 35–90 ezer Ft","note":"baggage, frequency or tip"}],
-"places":[{"id":"short-unique-id","kind":"sight|activity|food","name":"","area":"neighbourhood","lat":0.0000,"lon":0.0000,"desc":"1-2 vivid, practical sentences","cost":"local price, or €/€€/€€€ for food","hours":"opening days and hours, note closed days","dur":"time needed","cuisine":"food only"}],
+"places":[{"id":"short-unique-id","kind":"sight|activity|food","name":"","gq":"Google Maps search text that finds exactly this place, in local language with town, e.g. Torre de Belém, Lisboa","area":"neighbourhood","lat":0.0000,"lon":0.0000,"desc":"1-2 vivid, practical sentences","cost":"local price, or €/€€/€€€ for food","hours":"opening days and hours, note closed days","dur":"time needed","cuisine":"food only"}],
 "days":[{"date":"YYYY-MM-DD or null","title":"short theme","items":[{"time":"HH:MM","id":"place id or null for transit/free time","text":"one line"}]}],
 "info":[{"t":"topic","v":"1-2 sentences"}]}`;
 $("f").addEventListener("submit",async e=>{e.preventDefault();const f=readForm();$("fmsg").className="msg";$("fmsg").textContent="";
@@ -547,7 +481,7 @@ async function editSec(k,note,btn){const p=S.plan,head=`You are an expert travel
   else if(k==="info"){prompt=head+`Current info items: ${JSON.stringify(p.info||[])}\nReturn {"info":[{"t":"topic","v":"1-2 sentences"}]} with 10-14 items, adjusted to the request (add, change or remove items as asked).`;apply=r=>{if(!Array.isArray(r.info))throw new Error("Nem érkeztek tudnivalók.");p.info=r.info}}
   else if(k==="days"){prompt=head+`Dates (keep exactly these ${(p.days||[]).length} days): ${weekdays()}.\nAvailable places (use only these ids, respect closed days, group by area): ${JSON.stringify((p.places||[]).map(x=>({id:x.id,kind:x.kind,name:x.name,area:x.area,hours:x.hours,dur:x.dur})))}\nCurrent itinerary: ${daysJson()}\nReturn {"days":[{"date":"YYYY-MM-DD or null","title":"","items":[{"time":"HH:MM","id":"place id or null","text":"one line"}]}]}.`;apply=r=>{if(!Array.isArray(r.days))throw new Error("Nem érkeztek napok.");applyDays(r.days)}}
   else{const cur=(p.places||[]).filter(x=>x.kind===k);
-    prompt=head+`Current ${SECN[k]} (kind "${k}"): ${JSON.stringify(cur)}\nCurrent itinerary (place ids refer to all places): ${daysJson()}\nDates: ${weekdays()}.\nReturn {"places":[...], "days":[...]}: "places" is the COMPLETE updated list of kind "${k}" only (keep id and data of places you keep, new short unique ids for new ones; schema: id, kind, name, area, lat, lon with 4 decimals, desc, cost, hours, dur${k==="food"?", cuisine; mention in desc how the place suits the request, e.g. allergen-friendly options":""}). Real, currently operating places with accurate coordinates. Include "days" (full itinerary, same dates, same item schema with time/id/text) only if the itinerary must change, e.g. a removed place was planned: then replace it with a fitting new one; otherwise omit "days".`;
+    prompt=head+`Current ${SECN[k]} (kind "${k}"): ${JSON.stringify(cur)}\nCurrent itinerary (place ids refer to all places): ${daysJson()}\nDates: ${weekdays()}.\nReturn {"places":[...], "days":[...]}: "places" is the COMPLETE updated list of kind "${k}" only (keep id and data of places you keep, new short unique ids for new ones; schema: id, kind, name, gq (Google Maps search text in local language with town, e.g. "Torre de Belém, Lisboa"), area, lat, lon with 4 decimals, desc, cost, hours, dur${k==="food"?", cuisine; mention in desc how the place suits the request, e.g. allergen-friendly options":""}). Real, currently operating places with accurate coordinates. Include "days" (full itinerary, same dates, same item schema with time/id/text) only if the itinerary must change, e.g. a removed place was planned: then replace it with a fitting new one; otherwise omit "days".`;
     apply=r=>{if(!Array.isArray(r.places))throw new Error("Nem érkezett lista.");const other=(p.places||[]).filter(x=>x.kind!==k),taken=new Set(other.map(x=>x.id));
       p.places=other.concat(r.places.filter(x=>x&&x.name).map(x=>({...x,kind:k,id:taken.has(x.id)||!x.id?k[0]+Math.random().toString(36).slice(2,7):String(x.id)})));
       if(Array.isArray(r.days))applyDays(r.days);else p.days.forEach(d=>d.items=d.items.filter(it=>!it.id||byId(it.id)))}}
@@ -557,8 +491,6 @@ async function editSec(k,note,btn){const p=S.plan,head=`You are an expert travel
 document.addEventListener("submit",e=>{const f=e.target.closest("form.ask");if(!f)return;e.preventDefault();const v=f.querySelector("input").value.trim();if(!v){f.querySelector(".amsg").textContent="Írd be, mit változtassunk.";return}editSec(f.dataset.sec,v,f.querySelector("button"))});
 
 setForm();render();
-if(HOSTED&&gkey())loadG();
-if(HOSTED&&location.hash.startsWith("#p=")){unpack(location.hash.slice(3)).then(o=>{if(o&&o.plan&&Array.isArray(o.plan.days)){S.plan=o.plan;S.form={...DEF,...(o.form||{})};S.sample=false;S.filter="all";hist=[];setForm();render();$("fmsg").textContent="Terv betöltve a linkből."}}).catch(()=>{$("fmsg").textContent="A linkben lévő terv nem olvasható."})}
 }
 </script>
 </body>
