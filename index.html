@@ -4,48 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Utazástervező</title>
-<meta name="claude:search" content="Magyar nyelvű utazástervező: válassz országot, repülőteret, várost és dátumokat (mind opcionális), és Claude összeállítja a járatokat, éttermeket, látnivalókat, programokat, tudnivalókat és a napi útitervet. Skyscanner-keresés kitöltött adatokkal, útvonaltérkép napokra bontva, naptáras dátumválasztó, Google My Maps-be importálható CSV. Beszállókártya és útikönyv stílusban, légiposta-kék és narancs színekkel.">
+<meta name="claude:search" content="Magyar nyelvű utazástervező: válassz országot, repülőteret, várost és dátumokat (mind opcionális), és Claude összeállítja a járatokat, éttermeket, látnivalókat, programokat, tudnivalókat és a napi útitervet. Skyscanner-keresés kitöltött adatokkal, útvonaltérkép napokra bontva, naptáras dátumválasztó, Google My Maps-be importálható CSV. Minden részhez szöveges kérés adható Claude-nak (pl. allergiák, kihagyandó programok). Beszállókártya és útikönyv stílusban, meleg barack, napsárga és korall színekkel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday travel: confident, clear, a little festive
-   IDEA a boarding pass that opens into a travel booklet
-   PICTURE the pass itself (form + destination stub), then a route map with each day's path
-   COLOUR white paper, airmail blue #1747c9 field, tangerine #ff6a3d accent, day hues on the map
-   TYPE Archivo 800 display (airport signage) + Inter
-   LAYOUT blue band with the pass across the top; then itinerary beside a sticky map; stacked on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1220);--ink:light-dark(#121826,#e9edf7);--mut:light-dark(#5b6478,#9aa4bb);--blue:light-dark(#1747c9,#1b3a99);--blue2:light-dark(#e6edff,#17213d);--org:#ff6a3d;--card:light-dark(#ffffff,#141b2e);--line:light-dark(#dde3ee,#2a3450);--soft:light-dark(#f4f6fb,#111829);--lnk:light-dark(#1747c9,#8fb0ff)}
+/* VOICE everyday travel: warm, friendly, light
+   IDEA a boarding pass that opens into a sunny travel booklet
+   PICTURE the pass itself (form + destination stub), then the route map with each day's path
+   COLOUR warm white, peach band, sunshine stub, coral buttons, sea teal for links and selections
+   TYPE Nunito 800-900 rounded display + Nunito text
+   LAYOUT peach band with the pass across the top; then itinerary beside a sticky map; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1d1612);--ink:light-dark(#3b2a21,#f7ece3);--mut:light-dark(#86705f,#c2ad9d);--blue:light-dark(#1f7a70,#2a8d81);--blue2:light-dark(#fff0e2,#2b2019);--org:#ff8a65;--card:light-dark(#ffffff,#261d18);--line:light-dark(#f1dfcf,#3f3129);--soft:light-dark(#fdf3ea,#231a15);--lnk:light-dark(#1f7a70,#7fd1c4);--band:light-dark(#ffe1c7,#3b261a);--sun:light-dark(#ffcd5a,#e8b04a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
 a{color:var(--lnk)}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--blue);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+.top{background:var(--band);color:var(--ink);padding-bottom:clamp(28px,4vw,48px)}
 .top h1{font-size:clamp(32px,4.4vw,48px);font-weight:800;margin-bottom:6px}
-.top p{margin:0 0 22px;color:#dbe5ff;max-width:62ch}
-.pass{display:grid;grid-template-columns:minmax(0,1fr) 260px;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 18px 40px #0a1a5a40}
+.top p{margin:0 0 22px;color:var(--ink);max-width:62ch}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 260px;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 18px 40px #b4643c2e}
 .form{padding:22px;display:grid;gap:14px}
 .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500;align-content:start}
-input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input,select,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:1px}
 .dr{position:relative;display:grid;gap:4px;grid-column:span 2}
 .dr .lbl{font-size:13px;color:var(--mut);font-weight:500}
-.drb{display:flex;align-items:center;gap:10px;text-align:left;font:600 16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.drb{display:flex;align-items:center;gap:10px;text-align:left;font:600 16px Nunito,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .drb:hover{border-color:var(--blue)}
-.dri{color:var(--blue);flex:none}
-:root[data-theme=dark] .dri{color:#8fb0ff}
-.cal{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(620px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0a1a5a40;padding:14px}
+.dri{color:var(--lnk);flex:none}
+.cal{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(620px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #b4643c2e;padding:14px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .cn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:22px;line-height:1}
 .cms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.cm h4{margin:4px 0 8px;font:700 16px Archivo,sans-serif;text-align:center;text-transform:capitalize}
+.cm h4{margin:4px 0 8px;font:700 16px Nunito,sans-serif;text-align:center;text-transform:capitalize}
 .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0}
 .cg .wd{font-size:12px;color:var(--mut);text-align:center;padding-bottom:4px;font-weight:600}
-.cd{height:40px;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;font-variant-numeric:tabular-nums;border-radius:0}
+.cd{height:40px;border:0;background:none;color:var(--ink);font:500 15px Nunito,sans-serif;font-variant-numeric:tabular-nums;border-radius:0}
 .cd:hover:not([disabled]){background:var(--blue2)}
 .cd[disabled]{color:var(--line);cursor:default}
 .cd.in{background:var(--blue2)}
@@ -55,29 +55,42 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .calf{display:flex;justify-content:space-between;gap:10px;margin-top:10px;align-items:center}
 @media(max-width:600px){.cms{grid-template-columns:minmax(0,1fr)}.cm+.cm{display:none}.dr{grid-column:auto}.cal{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px Inter,sans-serif;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px Nunito,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ask{display:grid;gap:6px;margin:0 0 10px;max-width:760px}
+.al{font-size:14px;color:var(--ink);font-weight:700}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.arow input{background:var(--card)}
+.notes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.notes:empty{display:none}
+.note{display:inline-flex;align-items:center;gap:4px;background:var(--blue2);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
+.note button{border:0;background:none;color:var(--mut);font-size:18px;width:30px;height:30px;border-radius:50%}
+#gmap{position:absolute;inset:0;z-index:2}
+.gk summary{cursor:pointer;font-weight:700;min-height:32px}
+.gk p,.gk ol{font-size:14px;color:var(--mut);margin:6px 0}
+.gk code{background:var(--blue2);padding:1px 5px;border-radius:5px}
+@media(max-width:600px){.arow{grid-template-columns:minmax(0,1fr)}}
 button{cursor:pointer}
-.go{background:var(--org);color:#1b0b04;border:0;border-radius:12px;padding:12px 22px;min-height:48px;font:800 17px Archivo,sans-serif}
+.go{background:var(--org);color:#3a1608;border:0;border-radius:99px;padding:12px 22px;min-height:48px;font:800 17px Nunito,sans-serif}
 .go:hover{filter:brightness(1.07)}
 .go[disabled]{opacity:.6;cursor:wait}
-.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font:500 14px Inter,sans-serif}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;font:500 14px Nunito,sans-serif}
 .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .msg{font-size:14px;color:var(--mut)}
 .msg.err{color:#d0342c}
-.stub{position:relative;border-radius:0 18px 18px 0;background:var(--org);color:#1b0b04;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-left:2px dashed #1b0b0466}
-.stub::before,.stub::after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:var(--blue)}
+.stub{position:relative;border-radius:0 24px 24px 0;background:var(--sun);color:#3b2a21;color:#1b0b04;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-left:2px dashed #1b0b0466}
+.stub::before,.stub::after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:var(--band)}
 .stub::before{top:-12px}.stub::after{bottom:-12px}
 .stub small{font-size:13px;font-weight:600;opacity:.8}
-.code{font:800 clamp(56px,7vw,84px)/.9 Archivo,sans-serif;letter-spacing:-.03em}
-.stub .city{font:700 22px/1.1 Archivo,sans-serif}
-.route{display:flex;align-items:center;gap:10px;font:800 20px Archivo,sans-serif}
+.code{font:800 clamp(56px,7vw,84px)/.9 Nunito,sans-serif;letter-spacing:-.03em}
+.stub .city{font:700 22px/1.1 Nunito,sans-serif}
+.route{display:flex;align-items:center;gap:10px;font:800 20px Nunito,sans-serif}
 .route i{flex:1;border-top:2px dotted #1b0b04aa}
 .sum{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
 .sum h2{font-size:clamp(32px,4vw,46px)}
 .sum p{margin:8px 0 0;max-width:65ch}
 .wx{background:var(--blue2);border-radius:14px;padding:14px 16px;font-size:15px}
-.wx b{display:block;font:700 15px Archivo,sans-serif;margin-bottom:2px}
+.wx b{display:block;font:700 15px Nunito,sans-serif;margin-bottom:2px}
 nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);z-index:5}
 nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:99px}
 nav.scroll a:hover{background:var(--soft)}
@@ -86,20 +99,20 @@ nav.scroll a:hover{background:var(--soft)}
 .sec>.wrap>p.lead{margin:0 0 18px;color:var(--mut)}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
 .mapbox{position:sticky;top:70px;display:grid;gap:10px}
-.fig{position:relative;min-height:440px;border-radius:16px;overflow:hidden;background:var(--blue2);border:1px solid var(--line)}
+.fig{position:relative;min-height:460px;border-radius:22px;overflow:hidden;background:var(--blue2);border:1px solid var(--line)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig svg text{paint-order:stroke;stroke:var(--blue2);stroke-width:4px;font:600 12px Inter,sans-serif;fill:var(--ink)}
-.fig svg .num{stroke:none;fill:#fff;font:700 11px Inter,sans-serif}
+.fig svg text{paint-order:stroke;stroke:var(--blue2);stroke-width:4px;font:600 12px Nunito,sans-serif;fill:var(--ink)}
+.fig svg .num{stroke:none;fill:#fff;font:700 11px Nunito,sans-serif}
 .fig svg .pt{cursor:pointer}
 .pick{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;min-height:64px}
-.pick b{font-family:Archivo,sans-serif}
+.pick b{font-family:Nunito,sans-serif}
 #lmap{position:absolute;inset:0;z-index:1}
 #lmap:empty{display:none}
-.mk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px Inter,sans-serif;box-shadow:0 2px 6px #0005}
+.mk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px Nunito,sans-serif;box-shadow:0 2px 6px #0005}
 .mk.sq{border-radius:7px}
 .mk.off{width:16px;height:16px;margin:5px;font-size:0}
 .gframe{width:100%;height:260px;border:0;border-radius:10px;margin-top:10px;display:block}
-.leaflet-container{font:14px Inter,sans-serif}
+.leaflet-container{font:14px Nunito,sans-serif}
 @media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
 .gsave{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;display:grid;gap:8px}
 .gsave ol{margin:0;padding-left:1.3em;color:var(--mut);font-size:14px}
@@ -110,18 +123,18 @@ nav.scroll a:hover{background:var(--soft)}
 .dh .tag{color:var(--dc);font-weight:700}
 ol.items{list-style:none;margin:8px 0 0;padding:0}
 ol.items li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.t{font:700 15px Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dc)}
+.t{font:700 15px Nunito,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--dc)}
 li .nm{font-weight:600}
 li .ds{font-size:15px;color:var(--mut)}
 .x{background:none;border:0;color:var(--mut);font-size:20px;width:36px;height:36px;border-radius:8px}
 .x:hover{background:var(--soft);color:var(--ink)}
 .dl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;font-weight:600;margin-top:6px}
-.dl button{background:none;border:0;padding:0;color:var(--lnk);font:600 14px Inter,sans-serif;text-decoration:underline;min-height:32px}
+.dl button{background:none;border:0;padding:0;color:var(--lnk);font:600 14px Nunito,sans-serif;text-decoration:underline;min-height:32px}
 .daybar{display:flex;flex-wrap:wrap;gap:6px}
 .daybar .chip{padding:6px 12px;min-height:36px;font-size:13px}
 .daybar .chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 14px #b4643c12;padding:16px;display:flex;flex-direction:column;gap:8px}
 .card h3{font-size:19px}
 .card .meta{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
 .card p{margin:0;font-size:15px}
@@ -137,10 +150,11 @@ td.n{white-space:nowrap}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--blue);color:#fff!important;text-decoration:none;font-weight:600;border:0;font-size:15px}
 .btn.sky{background:#0062e3}
+.btn{border-radius:99px!important}
 .btn.sec2{background:none;color:var(--lnk)!important;border:1px solid var(--line)}
 .info{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 28px}
 .info div{padding:12px 0;border-bottom:1px solid var(--line)}
-.info b{display:block;font:700 16px Archivo,sans-serif;margin-bottom:2px}
+.info b{display:block;font:700 16px Nunito,sans-serif;margin-bottom:2px}
 .info span{font-size:15px}
 .replan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
 .busy{position:fixed;inset:auto 16px 16px auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
@@ -148,7 +162,7 @@ td.n{white-space:nowrap}
 .busy button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:6px 10px;min-height:36px}
 footer{font-size:14px;color:var(--mut)}
 @media(max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}.mapbox{position:static;order:-1}.sum{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.pass{grid-template-columns:minmax(0,1fr)}.stub{order:-1;border-radius:18px 18px 0 0;border-left:0;border-bottom:2px dashed #1b0b0466;flex-direction:row;flex-wrap:wrap;align-items:end}.stub::before,.stub::after{display:none}.fig{min-height:340px}}
+@media(max-width:720px){.pass{grid-template-columns:minmax(0,1fr)}.stub{order:-1;border-radius:24px 24px 0 0;border-left:0;border-bottom:2px dashed #1b0b0466;flex-direction:row;flex-wrap:wrap;align-items:end}.stub::before,.stub::after{display:none}.fig{min-height:340px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.replan{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.route b{animation:fly 2.4s ease-in-out infinite alternate}@keyframes fly{from{transform:translateX(-6px)}to{transform:translateX(6px)}}}
 </style>
@@ -204,15 +218,15 @@ footer{font-size:14px;color:var(--mut)}
 
 <section class="band sec" id="days"><div class="wrap">
   <h2>Napról napra</h2>
-  <p class="lead">Minden nap egy szín a térképen. Kattints egy jelölőre a részletekért és a Google Térképért. Törölj programot, adj hozzá a lenti listákból, vagy kérd meg Claude-ot az átszervezésre.</p>
+  <p class="lead">Minden nap egy szín a térképen. Törölj programot, adj hozzá a lenti listákból, vagy írd meg Claude-nak, mit változtasson. Minden résznél ugyanígy kérhetsz módosítást.</p>
   <div class="plan">
     <div><div id="daylist"></div>
-      <div class="replan"><input id="note" placeholder="pl. lassabb reggelek, legyen egy strandos délután"><button class="go" id="rp" type="button">Napok újratervezése</button></div>
+      <form class="ask" data-sec="days"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. lassabb reggelek, a 3. nap legyen strandos" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div>
       <div class="acts" style="margin-top:10px"><button class="ghost" id="undo" type="button">Utolsó módosítás visszavonása</button><span class="msg" id="pmsg"></span></div>
     </div>
     <div class="mapbox">
       <div class="daybar" id="daybar"></div>
-      <div class="fig" id="fig"><svg id="map" role="img" aria-label="A tervezett helyek térképe"></svg><div id="lmap"></div></div>
+      <div class="fig" id="fig"><svg id="map" role="img" aria-label="A tervezett helyek térképe"></svg><div id="lmap"></div><div id="gmap" hidden></div></div>
       <div class="pick" id="pick">Koppints egy jelölőre a részletekért. A számok az adott nap sorrendjét mutatják.</div>
       <div class="gsave">
         <b>Mentés a Google-fiókodba</b>
@@ -220,6 +234,7 @@ footer{font-size:14px;color:var(--mut)}
         <ol><li>Töltsd le a teljes tervet, vagy a napok alatt egy-egy napot.</li><li>A Google My Maps oldalon: Új térkép létrehozása → Importálás → válaszd ki a fájlt. Helynek a Latitude/Longitude oszlopot, címnek a Név oszlopot add meg.</li><li>Napok szerinti színezéshez: a réteg stílusánál válaszd a „Nap” oszlopot.</li><li>A térkép a fiókodba kerül, és a Google Térkép appban is megjelenik (Mentett → Térképek).</li></ol>
         <div class="acts"><a class="btn sky" id="osite" href="https://ppatrik25.github.io/utazastervezo/">Megnyitás utcatérképpel</a><button class="btn sec2" id="share" type="button" hidden>Terv linkjének másolása</button></div>
         <span class="msg" id="kmsg"></span>
+        <details class="gk" id="gkbox" hidden><summary>Google Térkép bekapcsolása</summary><p>Ehhez saját, ingyenes Google Maps-kulcs kell. A Google kéri, hogy add meg a bankkártyádat, de a havi 10 000 térképbetöltés ingyenes, és ezt személyes használattal nem lehet elérni. A kulcs csak ebben a böngészőben tárolódik.</p><ol><li>Nyisd meg a <a href="https://console.cloud.google.com/google/maps-apis/start">Google Maps Platform</a> oldalt, és hozz létre egy projektet.</li><li>Engedélyezd a „Maps JavaScript API”-t, és másold ki a kulcsot.</li><li>A kulcs beállításainál korlátozd erre a címre: <code>ppatrik25.github.io/*</code></li></ol><div class="arow"><input id="gkin" placeholder="AIza…" autocomplete="off"><button class="go" id="gsave2" type="button">Mentés</button></div><span class="msg" id="gstat"></span></details>
       </div>
     </div>
   </div>
@@ -228,14 +243,15 @@ footer{font-size:14px;color:var(--mut)}
 <section class="band sec alt" id="flights"><div class="wrap">
   <h2>Járatok</h2>
   <p class="lead" id="fl-lead"></p>
+  <form class="ask" data-sec="flights"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. csak reggeli indulás, feladott poggyásszal" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Légitársaság</th><th>Útvonal</th><th>Átszállás</th><th>Menetidő</th><th>Tipikus retúr ár / fő</th><th>Megjegyzés</th><th></th></tr></thead><tbody id="fl"></tbody></table></div>
   <div class="links" id="fl-links"></div>
 </div></section>
 
-<section class="band sec" id="sights"><div class="wrap"><h2>Látnivalók</h2><p class="lead">Nevezetességek, múzeumok, kilátópontok.</p><div class="grid" id="g-sight"></div></div></section>
-<section class="band sec alt" id="todo"><div class="wrap"><h2>Programok</h2><p class="lead">Élmények, séták, kirándulások, esti programok.</p><div class="grid" id="g-activity"></div></div></section>
-<section class="band sec" id="food"><div class="wrap"><h2>Éttermek</h2><p class="lead">Gyors harapnivalótól a komoly vacsoráig.</p><div class="grid" id="g-food"></div></div></section>
-<section class="band sec alt" id="know"><div class="wrap"><h2>Indulás előtt</h2><p class="lead">Beutazás, pénz, közlekedés és helyi szokások.</p><div class="info" id="info"></div></div></section>
+<section class="band sec" id="sights"><div class="wrap"><h2>Látnivalók</h2><p class="lead">Nevezetességek, múzeumok, kilátópontok.</p><form class="ask" data-sec="sight"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. kevesebb templom, több kilátópont" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div><div class="grid" id="g-sight"></div></div></section>
+<section class="band sec alt" id="todo"><div class="wrap"><h2>Programok</h2><p class="lead">Élmények, séták, kirándulások, esti programok.</p><form class="ask" data-sec="activity"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. ne legyen bálnales, legyen főzőkurzus" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div><div class="grid" id="g-activity"></div></div></section>
+<section class="band sec" id="food"><div class="wrap"><h2>Éttermek</h2><p class="lead">Gyors harapnivalótól a komoly vacsoráig.</p><form class="ask" data-sec="food"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. gluténérzékeny vagyok, és nem eszem diót" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div><div class="grid" id="g-food"></div></div></section>
+<section class="band sec alt" id="know"><div class="wrap"><h2>Indulás előtt</h2><p class="lead">Beutazás, pénz, közlekedés és helyi szokások.</p><form class="ask" data-sec="info"><label class="al">Mit változtassunk ezen a részen?<span class="arow"><input placeholder="pl. kutyával utazunk, mire figyeljünk?" autocomplete="off"><button class="go" type="submit">Módosítás</button></span></label><span class="amsg msg" aria-live="polite"></span></form><div class="notes"></div><div class="info" id="info"></div></div></section>
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
@@ -245,7 +261,7 @@ footer{font-size:14px;color:var(--mut)}
 {
 const INTS=["Gasztronómia","Történelem","Művészet és múzeumok","Természet","Strand","Éjszakai élet","Vásárlás","Gyerekbarát","Építészet","Kilátópontok"];
 const CC="AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AZ,BA,BB,BD,BE,BF,BG,BH,BI,BJ,BL,BM,BN,BO,BQ,BR,BS,BT,BW,BY,BZ,CA,CC,CD,CF,CG,CH,CI,CK,CL,CM,CN,CO,CR,CU,CV,CW,CX,CY,CZ,DE,DJ,DK,DM,DO,DZ,EC,EE,EG,EH,ER,ES,ET,FI,FJ,FK,FM,FO,FR,GA,GB,GD,GE,GF,GG,GH,GI,GL,GM,GN,GP,GQ,GR,GS,GT,GU,GW,GY,HK,HN,HR,HT,HU,ID,IE,IL,IM,IN,IO,IQ,IR,IS,IT,JE,JM,JO,JP,KE,KG,KH,KI,KM,KN,KP,KR,KW,KY,KZ,LA,LB,LC,LI,LK,LR,LS,LT,LU,LV,LY,MA,MC,MD,ME,MF,MG,MH,MK,ML,MM,MN,MO,MP,MQ,MR,MS,MT,MU,MV,MW,MX,MY,MZ,NA,NC,NE,NF,NG,NI,NL,NO,NP,NR,NU,NZ,OM,PA,PE,PF,PG,PH,PK,PL,PM,PN,PR,PS,PT,PW,PY,QA,RE,RO,RS,RU,RW,SA,SB,SC,SD,SE,SG,SH,SI,SK,SL,SM,SN,SO,SR,SS,ST,SV,SX,SY,SZ,TC,TD,TF,TG,TH,TJ,TK,TL,TM,TN,TO,TR,TT,TV,TW,TZ,UA,UG,US,UY,UZ,VA,VC,VE,VG,VI,VN,VU,WF,WS,XK,YE,YT,ZA,ZM,ZW".split(",");
-const DAYC=["#1747c9","#ff6a3d","#12a37f","#b13fd6","#e0a100","#e2336b","#2b9cd8","#6b7c2f","#8a5a3c","#5a5fd6"];
+const DAYC=["#e8603f","#1f8f83","#d99a0b","#8e6bd8","#d9487f","#3d8bd9","#5f9a32","#b0703c","#c25bb0","#4f6fd1"];
 const KIND={sight:"Látnivaló",activity:"Program",food:"Étterem"};
 const $=id=>document.getElementById(id);
 let showPick=()=>{};
@@ -404,13 +420,31 @@ function drawL(){if(!LM)return;LG.clearLayers();const ds=S.plan.days||[],places=
     const c=di===undefined?"#8a93a6":DAYC[di%DAYC.length],cls=p.kind==="food"?"mk sq":"mk";
     L.marker([+p.lat,+p.lon],{title:p.name,icon:L.divIcon({className:"",html:`<span class="${cls}${di===undefined?" off":""}" style="background:${c}">${n}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).on("click",()=>showPick(p)).addTo(LG)});
   if(pts.length)LM.fitBounds(pts.map(p=>[+p.lat,+p.lon]),{padding:[36,36],maxZoom:16})}
-if(HOSTED){$("map").style.display="none";$("osite").hidden=true;$("share").hidden=false;$("hostnote").hidden=false;
+if(HOSTED){$("map").style.display="none";$("gkbox").hidden=false;try{$("gkin").value=localStorage.getItem("utazastervezo-gkey")||""}catch(e){}for(const f of document.querySelectorAll("form.ask"))f.hidden=true;$("osite").hidden=true;$("share").hidden=false;$("hostnote").hidden=false;
   const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=initL;document.head.appendChild(s)}
 $("share").addEventListener("click",async()=>{try{const u=SITE+"#p="+await pack({form:S.form,plan:S.plan});await navigator.clipboard.writeText(u);$("kmsg").textContent="A terv linkje a vágólapon. Bárki megnyithatja, akinek elküldöd."}catch(e){$("kmsg").textContent="A másolás nem sikerült."}});
+/* ---------- Google Maps (hosted, with the owner's own key) ---------- */
+let GM=null,GL=[];const GK="utazastervezo-gkey";
+const gkey=()=>{try{return localStorage.getItem(GK)||""}catch(e){return""}};
+window.gm_authFailure=()=>{GM=null;$("gstat").textContent="A Google elutasította a kulcsot (rossz kulcs, nincs engedélyezve a Maps JavaScript API, vagy nem ehhez a címhez van korlátozva). Az utcatérképet mutatjuk.";$("lmap").hidden=false;$("gmap").hidden=true;drawL()};
+window.initG=()=>{GM=new google.maps.Map($("gmap"),{center:{lat:+S.plan.places?.[0]?.lat||47.5,lng:+S.plan.places?.[0]?.lon||19},zoom:12,gestureHandling:"greedy",mapTypeControl:false,streetViewControl:true,fullscreenControl:true,clickableIcons:true});
+  $("gmap").hidden=false;$("lmap").hidden=true;$("gstat").textContent="Google Térkép bekapcsolva ezen az eszközön.";drawG()};
+function loadG(){const k=gkey();if(!k||!HOSTED)return;const s=document.createElement("script");s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(k)+"&language=hu&region=HU&callback=initG&loading=async";s.async=true;s.onerror=()=>{$("gstat").textContent="A Google Térkép nem töltött be."};document.head.appendChild(s)}
+function drawG(){if(!GM)return;GL.forEach(o=>o.setMap(null));GL=[];const ds=S.plan.days||[],places=S.plan.places||[],all=S.filter==="all",g=google.maps;
+  const dayOf={};ds.forEach((d,i)=>d.items.forEach(it=>{if(it.id&&dayOf[it.id]===undefined)dayOf[it.id]=i}));
+  const pts=(all?places:places.filter(p=>ds[+S.filter]?.items.some(it=>it.id===p.id))).filter(p=>isFinite(p.lat)&&isFinite(p.lon)),bnd=new g.LatLngBounds();
+  for(const i of (all?ds.map((d,i)=>i):[+S.filter])){const r=ds[i].items.map(it=>byId(it.id)).filter(p=>p&&isFinite(p.lat));const c=DAYC[i%DAYC.length];
+    if(r.length>1)GL.push(new g.Polyline({map:GM,path:r.map(p=>({lat:+p.lat,lng:+p.lon})),strokeOpacity:0,icons:[{icon:{path:"M 0,-1 0,1",strokeOpacity:.95,strokeColor:c,scale:3.5},offset:"0",repeat:"14px"}]}))}
+  pts.forEach(p=>{const di=all?dayOf[p.id]:+S.filter;let n="";if(di!==undefined&&!all){let m=0;for(const it of ds[di].items){if(byId(it.id))m++;if(it.id===p.id){n=m;break}}}else if(di!==undefined)n=di+1;
+    const c=di===undefined?"#b9a89a":DAYC[di%DAYC.length],pos={lat:+p.lat,lng:+p.lon};bnd.extend(pos);
+    const m=new g.Marker({map:GM,position:pos,title:p.name,label:n===""?null:{text:String(n),color:"#fff",fontWeight:"800",fontSize:"12px"},icon:{path:p.kind==="food"?"M -9,-9 9,-9 9,9 -9,9 z":g.SymbolPath.CIRCLE,scale:p.kind==="food"?1:(di===undefined?7:13),fillColor:c,fillOpacity:1,strokeColor:"#fff",strokeWeight:2}});
+    m.addListener("click",()=>showPick(p));GL.push(m)});
+  if(pts.length===1){GM.setCenter(bnd.getCenter());GM.setZoom(16)}else if(pts.length)GM.fitBounds(bnd,48)}
+$("gsave2").addEventListener("click",()=>{const v=$("gkin").value.trim();try{v?localStorage.setItem(GK,v):localStorage.removeItem(GK)}catch(e){}location.reload()});
 /* ---------- map ---------- */
 const svg=$("map");
-function draw(){if(HOSTED){drawL();return}const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ds=S.plan.days||[],places=S.plan.places||[];
+function draw(){if(HOSTED){GM?drawG():drawL();return}const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ds=S.plan.days||[],places=S.plan.places||[];
   const dayOf={};ds.forEach((d,i)=>d.items.forEach(it=>{if(it.id&&dayOf[it.id]===undefined)dayOf[it.id]=i}));
   const all=S.filter==="all",show=all?ds.map((d,i)=>i):[+S.filter];
   let pts=all?places:places.filter(p=>ds[+S.filter]?.items.some(it=>it.id===p.id));
@@ -456,16 +490,17 @@ $("kml").addEventListener("click",()=>saveMap(null));
 $("daylist").addEventListener("click",e=>{const b=e.target.closest("[data-kml]");if(b)saveMap(+b.dataset.kml)});
 $("kmlc").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(csv(null));$("kmsg").textContent="CSV a vágólapon. Mentsd el pl. terv.csv néven, majd importáld."}catch(e){$("kmsg").textContent="A másolás nem sikerült ebben a nézetben."}});
 
-function render(){stub();days();cards();flights();info();draw();save();if(!HOSTED)updLinks()}
-const snap=()=>{hist.push(JSON.stringify(S.plan.days));if(hist.length>30)hist.shift()};
+function render(){stub();days();cards();flights();info();draw();notesHtml();save();if(!HOSTED)updLinks()}
+const snap=()=>{hist.push(JSON.stringify({days:S.plan.days}));if(hist.length>30)hist.shift()};
+const snapAll=()=>{hist.push(JSON.stringify({days:S.plan.days,places:S.plan.places,flights:S.plan.flights,info:S.plan.info}));if(hist.length>30)hist.shift()};
 $("daylist").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;snap();S.plan.days[+b.dataset.d].items.splice(+b.dataset.j,1);render()});
 document.addEventListener("change",e=>{const s=e.target.closest("select[data-add]");if(!s||s.value==="")return;snap();const p=byId(s.dataset.add);S.plan.days[+s.value].items.push({time:"",id:p.id,text:String(p.desc||"").split(". ")[0]});S.filter=s.value;render();$("pmsg").textContent=`${p.name} hozzáadva: ${+s.value+1}. nap.`});
-$("undo").addEventListener("click",()=>{if(!hist.length){$("pmsg").textContent="Nincs mit visszavonni.";return}S.plan.days=JSON.parse(hist.pop());render();$("pmsg").textContent="Visszavonva."});
+$("undo").addEventListener("click",()=>{if(!hist.length){$("pmsg").textContent="Nincs mit visszavonni.";return}Object.assign(S.plan,JSON.parse(hist.pop()));render();$("pmsg").textContent="Visszavonva."});
 
 /* ---------- Claude ---------- */
 let sample=null,ctl=null;
 const ready=window.claude?.use?window.claude.use("sample").then(s=>{sample=s;return s}).catch(()=>null):Promise.resolve(null);
-const busy=(on,t)=>{$("busy").classList.toggle("on",on);if(t)$("busyt").textContent=t;$("go").disabled=on;$("rp").disabled=on};
+const busy=(on,t)=>{$("busy").classList.toggle("on",on);if(t)$("busyt").textContent=t;for(const b of document.querySelectorAll(".go"))b.disabled=on};
 $("stop").addEventListener("click",()=>ctl&&ctl.abort());
 const parse=t=>{const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("A válaszban nem volt terv.");return JSON.parse(t.slice(a,b+1))};
 async function ask(prompt,label){
@@ -496,17 +531,33 @@ Schema: ${SCHEMA}`;
     p.days.forEach((d,i)=>{if(dl.length)d.date=dl[i]||d.date;if(d.date&&!/^\d{4}-\d\d-\d\d$/.test(d.date))d.date=null;d.items=Array.isArray(d.items)?d.items:[]});
     if(!f.city)f.city=p.city||"";S.form=f;S.plan=p;S.sample=false;S.filter="all";hist=[];render();$("fmsg").textContent="Kész a terv.";$("t-title").scrollIntoView({behavior:"smooth"})}
   catch(err){if(err?.name==="AbortError"||err?.code==="aborted"){$("fmsg").textContent="Megszakítva.";return}$("fmsg").className="msg err";$("fmsg").textContent=err?.code==="rate_limited"?"Túl sok kérés, próbáld újra egy perc múlva.":(err?.message||"A tervezés nem sikerült, próbáld újra.")}});
-$("rp").addEventListener("click",async()=>{const note=$("note").value.trim(),p=S.plan;
-  const prompt=`You are an expert travel planner. Re-plan the daily itinerary for ${p.city}. Answer with ONE JSON object only, all text in Hungarian: {"days":[{"date":"YYYY-MM-DD or null","title":"","items":[{"time":"HH:MM","id":"place id or null","text":"one line"}]}]}.
-Keep exactly ${(p.days||[]).length} days: ${(p.days||[]).map((d,i)=>d.date?d.date+" ("+pd(d.date).toLocaleDateString("en-GB",{weekday:"long"})+")":"day "+(i+1)).join(", ")}. Pace: ${S.form.pace||"balanced"}. Use only these places by id, respect closed days, group by area:
-${JSON.stringify((p.places||[]).map(x=>({id:x.id,kind:x.kind,name:x.name,area:x.area,hours:x.hours,dur:x.dur})))}
-Places the traveller currently has in the plan (keep them unless the request says otherwise): ${[...new Set((p.days||[]).flatMap(d=>d.items.map(i=>i.id)).filter(Boolean))].join(", ")}.
-Traveller's request (Hungarian): ${note||"optimalizáld a sorrendet és az időzítést"}.`;
-  try{const r=await ask(prompt,"Újratervezés…");if(!Array.isArray(r.days))throw new Error("Nem érkeztek napok.");snap();
-    p.days=p.days.map((d,i)=>({date:d.date,title:r.days[i]?.title||d.title,items:(r.days[i]?.items||[]).filter(it=>!it.id||byId(it.id))}));S.filter="all";render();$("pmsg").textContent="Napok újratervezve. A visszavonás visszaállítja az előzőt."}
-  catch(err){$("pmsg").textContent=err?.name==="AbortError"?"Megszakítva.":(err?.message||"Az újratervezés nem sikerült.")}});
+/* ---------- per-section AI edits ---------- */
+const SECN={days:"napi útiterv",flights:"járatok",sight:"látnivalók",activity:"programok",food:"éttermek",info:"tudnivalók"};
+function notesHtml(){for(const f of document.querySelectorAll("form.ask")){const k=f.dataset.sec,n=(S.plan.notes||{})[k]||[];
+  f.nextElementSibling.innerHTML=n.length?`<span class="msg">Figyelembe vett kérések:</span>`+n.map((t,i)=>`<span class="note">${esc(t)}<button type="button" data-ns="${k}" data-ni="${i}" aria-label="Kérés törlése">×</button></span>`).join(""):""}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ns]");if(!b)return;const a=(S.plan.notes||{})[b.dataset.ns];if(a){a.splice(+b.dataset.ni,1);save();notesHtml()}});
+const allNotes=()=>{const n=S.plan.notes||{};const l=Object.keys(n).flatMap(k=>n[k].map(t=>`[${SECN[k]}] ${t}`));return l.length?l.join("; "):"none"};
+const ctx=()=>{const p=S.plan,f=S.form,ds=p.days||[];return `Trip: ${p.city}, ${p.country}. ${ds[0]?.date?"Dates "+ds[0].date+" to "+ds[ds.length-1].date:ds.length+" days, no fixed dates"}. From: ${f.from||"?"}. Travellers: ${f.adults||"?"}. Budget: ${f.budget||"any"}. Pace: ${f.pace||"balanced"}. Interests: ${(f.ints||[]).join(", ")||"any"}.
+Earlier traveller requests that must keep applying everywhere (e.g. allergies, things to avoid): ${allNotes()}.`};
+const daysJson=()=>JSON.stringify((S.plan.days||[]).map(d=>({date:d.date,title:d.title,items:d.items})));
+const weekdays=()=>(S.plan.days||[]).map((d,i)=>d.date?d.date+" ("+pd(d.date).toLocaleDateString("en-GB",{weekday:"long"})+")":"day "+(i+1)).join(", ");
+function applyDays(nd){const p=S.plan;if(!Array.isArray(nd))return;p.days=p.days.map((d,i)=>({date:d.date,title:nd[i]?.title||d.title,items:(nd[i]?.items||d.items).filter(it=>!it.id||byId(it.id))}))}
+async function editSec(k,note,btn){const p=S.plan,head=`You are an expert travel planner editing ONE part of an existing holiday plan for a Hungarian traveller. Answer with ONE JSON object only, no prose, no code fences. All text values in natural Hungarian.\n${ctx()}\nNew request for the ${SECN[k]} section (in Hungarian): "${note}".\n`;let prompt,apply;
+  if(k==="flights"){prompt=head+`Current flight options: ${JSON.stringify(p.flights||[])}\nReturn {"flights":[...]} with 3-5 options in the same schema (airline, route, stops "Közvetlen|1 átszállás|Önálló átszállás", duration, price as HUF range per person return, note), adjusted to the request.`;apply=r=>{if(!Array.isArray(r.flights))throw new Error("Nem érkeztek járatok.");p.flights=r.flights}}
+  else if(k==="info"){prompt=head+`Current info items: ${JSON.stringify(p.info||[])}\nReturn {"info":[{"t":"topic","v":"1-2 sentences"}]} with 10-14 items, adjusted to the request (add, change or remove items as asked).`;apply=r=>{if(!Array.isArray(r.info))throw new Error("Nem érkeztek tudnivalók.");p.info=r.info}}
+  else if(k==="days"){prompt=head+`Dates (keep exactly these ${(p.days||[]).length} days): ${weekdays()}.\nAvailable places (use only these ids, respect closed days, group by area): ${JSON.stringify((p.places||[]).map(x=>({id:x.id,kind:x.kind,name:x.name,area:x.area,hours:x.hours,dur:x.dur})))}\nCurrent itinerary: ${daysJson()}\nReturn {"days":[{"date":"YYYY-MM-DD or null","title":"","items":[{"time":"HH:MM","id":"place id or null","text":"one line"}]}]}.`;apply=r=>{if(!Array.isArray(r.days))throw new Error("Nem érkeztek napok.");applyDays(r.days)}}
+  else{const cur=(p.places||[]).filter(x=>x.kind===k);
+    prompt=head+`Current ${SECN[k]} (kind "${k}"): ${JSON.stringify(cur)}\nCurrent itinerary (place ids refer to all places): ${daysJson()}\nDates: ${weekdays()}.\nReturn {"places":[...], "days":[...]}: "places" is the COMPLETE updated list of kind "${k}" only (keep id and data of places you keep, new short unique ids for new ones; schema: id, kind, name, area, lat, lon with 4 decimals, desc, cost, hours, dur${k==="food"?", cuisine; mention in desc how the place suits the request, e.g. allergen-friendly options":""}). Real, currently operating places with accurate coordinates. Include "days" (full itinerary, same dates, same item schema with time/id/text) only if the itinerary must change, e.g. a removed place was planned: then replace it with a fitting new one; otherwise omit "days".`;
+    apply=r=>{if(!Array.isArray(r.places))throw new Error("Nem érkezett lista.");const other=(p.places||[]).filter(x=>x.kind!==k),taken=new Set(other.map(x=>x.id));
+      p.places=other.concat(r.places.filter(x=>x&&x.name).map(x=>({...x,kind:k,id:taken.has(x.id)||!x.id?k[0]+Math.random().toString(36).slice(2,7):String(x.id)})));
+      if(Array.isArray(r.days))applyDays(r.days);else p.days.forEach(d=>d.items=d.items.filter(it=>!it.id||byId(it.id)))}}
+  const msg=btn.form.querySelector(".amsg");msg.textContent="";
+  try{const r=await ask(prompt,`${SECN[k][0].toUpperCase()+SECN[k].slice(1)} módosítása…`);snapAll();apply(r);(p.notes||(p.notes={}))[k]=[...(p.notes[k]||[]),note];render();msg.textContent="Kész. A visszavonás gomb (fent, az útitervnél) visszaállítja az előzőt.";btn.form.reset()}
+  catch(err){msg.textContent=err?.name==="AbortError"?"Megszakítva.":err?.code==="rate_limited"?"Túl sok kérés, próbáld újra egy perc múlva.":(err?.message||"A módosítás nem sikerült.")}}
+document.addEventListener("submit",e=>{const f=e.target.closest("form.ask");if(!f)return;e.preventDefault();const v=f.querySelector("input").value.trim();if(!v){f.querySelector(".amsg").textContent="Írd be, mit változtassunk.";return}editSec(f.dataset.sec,v,f.querySelector("button"))});
 
 setForm();render();
+if(HOSTED&&gkey())loadG();
 if(HOSTED&&location.hash.startsWith("#p=")){unpack(location.hash.slice(3)).then(o=>{if(o&&o.plan&&Array.isArray(o.plan.days)){S.plan=o.plan;S.form={...DEF,...(o.form||{})};S.sample=false;S.filter="all";hist=[];setForm();render();$("fmsg").textContent="Terv betöltve a linkből."}}).catch(()=>{$("fmsg").textContent="A linkben lévő terv nem olvasható."})}
 }
 </script>
